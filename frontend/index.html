@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — URL Threat Detector</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="layout">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">PhishGuard</span>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-panel="scan">
+          <span class="nav-icon">⌕</span> Scan URL
+        </button>
+        <button class="nav-item" data-panel="history">
+          <span class="nav-icon">≡</span> History
+        </button>
+        <button class="nav-item" data-panel="about">
+          <span class="nav-icon">◈</span> How It Works
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="stat-box">
+          <div class="stat-label">Total Scans</div>
+          <div class="stat-value" id="total-scans">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Threats Found</div>
+          <div class="stat-value danger" id="threats-found">—</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN CONTENT ─────────────────────────────────── -->
+    <main class="main">
+
+      <!-- SCAN PANEL -->
+      <section class="panel active" id="panel-scan">
+        <header class="panel-header">
+          <h1>URL Threat Scanner</h1>
+          <p class="subtitle">Paste any URL to check if it's a phishing attempt</p>
+        </header>
+
+        <div class="scan-card">
+          <div class="input-group">
+            <label class="input-label" for="url-input">Target URL</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="url-input"
+                class="url-input"
+                placeholder="https://example.com/path"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="scan-btn" id="scan-btn">
+                <span class="btn-label">Analyze</span>
+                <span class="btn-spinner hidden" id="btn-spinner">◌</span>
+              </button>
+            </div>
+            <p class="input-hint">Supports HTTP and HTTPS URLs</p>
+          </div>
+
+          <!-- Result area -->
+          <div class="result-area hidden" id="result-area">
+            <div class="result-banner" id="result-banner">
+              <div class="result-icon" id="result-icon"></div>
+              <div class="result-text">
+                <div class="result-verdict" id="result-verdict"></div>
+                <div class="result-url" id="result-url"></div>
+              </div>
+              <div class="result-confidence" id="result-confidence"></div>
+            </div>
+
+            <!-- Feature breakdown -->
+            <div class="features-grid" id="features-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY PANEL -->
+      <section class="panel" id="panel-history">
+        <header class="panel-header">
+          <h1>Scan History</h1>
+          <p class="subtitle">Recent URL checks stored in the database</p>
+        </header>
+
+        <div class="history-controls">
+          <button class="refresh-btn" id="refresh-btn">↻ Refresh</button>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>URL</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th>Time (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr class="empty-row">
+                <td colspan="5">No history yet. Run a scan first.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABOUT PANEL -->
+      <section class="panel" id="panel-about">
+        <header class="panel-header">
+          <h1>How It Works</h1>
+          <p class="subtitle">The detection pipeline explained</p>
+        </header>
+
+        <div class="about-content">
+
+          <div class="flow-diagram">
+            <div class="flow-step">
+              <div class="flow-num">01</div>
+              <div class="flow-label">URL Input</div>
+              <div class="flow-desc">User submits a URL via the frontend</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">02</div>
+              <div class="flow-label">Feature Extraction</div>
+              <div class="flow-desc">12 signals extracted from the URL structure</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">03</div>
+              <div class="flow-label">ML Model</div>
+              <div class="flow-desc">Random Forest classifier predicts label</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">04</div>
+              <div class="flow-label">Result</div>
+              <div class="flow-desc">Safe or Phishing + confidence score</div>
+            </div>
+          </div>
+
+          <div class="features-list">
+            <h2>Extracted Features</h2>
+            <div class="feature-items">
+              <div class="fi"><span class="fi-name">URL Length</span><span class="fi-desc">Phishing URLs are typically longer to appear complex</span></div>
+              <div class="fi"><span class="fi-name">@ Symbol</span><span class="fi-desc">Tricks browsers into treating the real domain as credentials</span></div>
+              <div class="fi"><span class="fi-name">Dot Count</span><span class="fi-desc">Excess dots indicate suspicious subdomain chains</span></div>
+              <div class="fi"><span class="fi-name">HTTPS Usage</span><span class="fi-desc">Legitimate sites usually use HTTPS (but not all do)</span></div>
+              <div class="fi"><span class="fi-name">Hyphen in Domain</span><span class="fi-desc">Hyphens used to impersonate brands (e.g. paypal-secure.com)</span></div>
+              <div class="fi"><span class="fi-name">Suspicious Keywords</span><span class="fi-desc">Words like "login", "verify", "bank" spike risk score</span></div>
+              <div class="fi"><span class="fi-name">Subdomain Depth</span><span class="fi-desc">Deep subdomain chains are used to spoof trusted domains</span></div>
+              <div class="fi"><span class="fi-name">IP Address</span><span class="fi-desc">Using raw IP instead of domain is a phishing red flag</span></div>
+              <div class="fi"><span class="fi-name">Path Depth</span><span class="fi-desc">Very deep paths often used for obfuscation</span></div>
+              <div class="fi"><span class="fi-name">Suspicious TLD</span><span class="fi-desc">Free TLDs (.tk, .ml, .ga) commonly abused by attackers</span></div>
+              <div class="fi"><span class="fi-name">Digits in Domain</span><span class="fi-desc">Legitimate domains rarely pack digits into their name</span></div>
+              <div class="fi"><span class="fi-name">Special Characters</span><span class="fi-desc">Unusual chars used to obfuscate or evade simple filters</span></div>
+            </div>
+          </div>
+
+          <div class="model-info">
+            <h2>Model</h2>
+            <p>A <strong>Random Forest</strong> (100 trees, max depth 10) trained on a curated dataset of legitimate and phishing URLs. The model outputs a class label (Safe / Phishing) along with a confidence score derived from the voting distribution across trees.</p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

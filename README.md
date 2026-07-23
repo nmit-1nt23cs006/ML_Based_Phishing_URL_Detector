@@ -1,0 +1,168 @@
+# PhishGuard — Phishing URL Detection Web App
+
+A full-stack web application that uses machine learning to detect phishing URLs in real time.
+
+```
+User Input → Feature Extraction → ML Model → Flask API → Frontend Dashboard
+```
+
+---
+
+## Features
+
+- **URL Scanner** — paste any URL, get an instant Safe / Phishing verdict
+- **Confidence Score** — percentage certainty from the Random Forest model
+- **Feature Breakdown** — see the 12 signals extracted from each URL
+- **Scan History** — all checks persisted in SQLite, viewable in the dashboard
+- **Stats Sidebar** — live count of total scans and threats detected
+
+---
+
+## Project Structure
+
+```
+phishing-detector/
+│
+├── backend/
+│   ├── app.py               # Flask app factory + static file serving
+│   ├── routes.py            # API blueprints (/predict, /history, /health)
+│   ├── model.py             # Train / load Random Forest, predict_url()
+│   ├── feature_extractor.py # 12-feature extraction from raw URLs
+│   ├── database.db          # SQLite database (auto-created)
+│   └── saved_model.pkl      # Trained model (auto-created)
+│
+├── frontend/
+│   ├── index.html           # Single-page UI (3 panels)
+│   ├── style.css            # Industrial dark theme
+│   └── script.js            # Fetch calls, DOM rendering, navigation
+│
+├── data/
+│   └── dataset.csv          # Labelled URL dataset (0=safe, 1=phishing)
+│
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## How the Model Works
+
+1. **Feature Extraction** (`feature_extractor.py`)  
+   Twelve numeric signals are derived from the raw URL string:
+
+   | Feature | Why it matters |
+   |---|---|
+   | URL Length | Phishing URLs tend to be long and complex |
+   | @ Symbol | Tricks browsers into treating the real domain as credentials |
+   | Dot Count | Extra dots signal suspicious subdomain chains |
+   | HTTPS | Legitimate sites almost always use HTTPS |
+   | Hyphen in Domain | e.g. `paypal-secure.com` — spoofing pattern |
+   | Suspicious Keywords | `login`, `verify`, `bank`, `confirm`, etc. |
+   | Subdomain Depth | Deep subdomain chains used to fake trusted domains |
+   | IP Address Used | Raw IP instead of domain is a classic red flag |
+   | Path Depth | Very deep paths used for obfuscation |
+   | Suspicious TLD | `.tk`, `.ml`, `.ga`, `.cf` — free TLDs abused by attackers |
+   | Digits in Domain | Legitimate domains rarely contain many numbers |
+   | Special Characters | Unusual chars to evade simple filters |
+
+2. **Random Forest Classifier** (`model.py`)  
+   - 100 decision trees, max depth 10, class-balanced
+   - Trained on a curated dataset of legitimate and phishing URLs
+   - Outputs a binary label (0 = Safe, 1 = Phishing) plus confidence
+
+3. **REST API** (`routes.py`)  
+   - `POST /api/predict` — accepts `{"url": "..."}`, returns label + features
+   - `GET  /api/history` — returns paginated scan history from SQLite
+   - `GET  /api/health` — health check
+
+---
+
+## Setup & Running
+
+### Prerequisites
+
+- Python 3.9+
+- pip
+
+### 1. Install dependencies
+
+```bash
+cd phishing-detector
+pip install -r requirements.txt
+```
+
+### 2. Train the model
+
+```bash
+cd backend
+python model.py
+```
+
+This reads `data/dataset.csv`, trains the classifier, prints accuracy, and saves `saved_model.pkl`.
+
+### 3. Start the Flask server
+
+```bash
+cd backend
+python app.py
+```
+
+The server starts at **http://127.0.0.1:5000**
+
+### 4. Open the frontend
+
+Navigate to **http://127.0.0.1:5000** in your browser.  
+Flask serves the frontend files automatically — no separate web server needed.
+
+---
+
+## API Reference
+
+### POST /api/predict
+
+```json
+// Request
+{ "url": "http://paypal-login-verify.xyz/secure" }
+
+// Response
+{
+  "url": "http://paypal-login-verify.xyz/secure",
+  "label": "Phishing",
+  "confidence": 94.0,
+  "features": {
+    "url_length": 42,
+    "has_at_symbol": 0,
+    "dot_count": 2,
+    "uses_https": 0,
+    "has_hyphen_in_domain": 1,
+    "suspicious_keyword_count": 2,
+    "subdomain_count": 0,
+    "has_ip_address": 0,
+    "path_depth": 1,
+    "has_suspicious_tld": 1,
+    "digit_count_in_domain": 0,
+    "special_char_count": 0
+  },
+  "timestamp": "2024-01-15 10:32:11"
+}
+```
+
+### GET /api/history?limit=50
+
+```json
+{
+  "history": [
+    { "id": 3, "url": "...", "label": "Safe", "confidence": 98.0, "timestamp": "..." }
+  ],
+  "count": 1
+}
+```
+
+---
+
+## Extending the Project
+
+- **Better dataset** — replace `dataset.csv` with a larger dataset (e.g. PhishTank, OpenPhish) and retrain
+- **More features** — WHOIS age, DNS lookup, page content analysis
+- **User accounts** — add Flask-Login + personal history
+- **Deployment** — Dockerise and deploy to Railway / Render / Fly.io
