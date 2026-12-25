@@ -2,19 +2,22 @@
 
 [Try the scanner](https://ml-based-phishing-url-detector.vercel.app) · [API reference](#api-reference) · [Portfolio](https://portfolio-nu-smoky-34.vercel.app) · [LinkedIn](https://linkedin.com/in/abhinav-gupta99109)
 
-PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, runs a gradient-boosted tree classifier and returns the prediction with the signals behind it.
+PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, scores the URL and returns the prediction with the signals behind it.
 
 Try a public URL and inspect the feature breakdown. A low risk score does not guarantee a safe website. Avoid submitting private links or tokens.
 
 ## How a URL scan works
+
+The diagram illustrates a proposed **Random Forest** classifier. The [current implementation](backend/model.py) uses a different tree ensemble.
 
 ```mermaid
 flowchart TD
     A["Submit URL to Flask"] --> B{"Valid input?"}
     B -->|No| C["Return HTTP 400"]
     B -->|Yes| D["Extract 12 URL features"]
-    D --> E["Score with gradient-boosted trees"]
-    E --> F{"Phishing probability ≥ 0.5?"}
+    D --> E["Random Forest classifier"]
+    E --> M["Average the trees’ phishing probabilities"]
+    M --> F{"Phishing probability ≥ 0.5?"}
     F -->|Yes| G["Phishing"]
     F -->|No| H["Safe"]
     G --> I["Calculate label confidence"]
@@ -32,7 +35,7 @@ The dotted arrow shows a separate history write. If SQLite is unavailable, the A
 ## Features
 
 - **URL Scanner** — paste any URL, get an instant Safe / Phishing verdict
-- **Confidence Score** — estimated class probability from boosted trees
+- **Confidence Score** — estimated probability of the predicted class
 - **Feature Breakdown** — see the 12 signals extracted from each URL
 - **Scan History** — all checks persisted in SQLite, viewable in the dashboard
 - **Stats Sidebar** — live count of total scans and threats detected
@@ -47,7 +50,7 @@ ML_Based_Phishing_URL_Detector/
 ├── backend/
 │   ├── app.py               # Flask app factory + static file serving
 │   ├── routes.py            # API blueprints (/predict, /history, /health)
-│   ├── model.py             # Load gradient boosted trees, predict_url()
+│   ├── model.py             # Load classifier, predict_url()
 │   ├── feature_extractor.py # 12-feature extraction from raw URLs
 │   ├── database.db          # SQLite database (auto-created)
 │   └── classifier.json      # Exported classifier
@@ -86,7 +89,10 @@ ML_Based_Phishing_URL_Detector/
    | Digits in Domain | Legitimate domains rarely contain many numbers |
    | Special Characters | Unusual chars to evade simple filters |
 
-2. **Gradient Boosting Classifier** (`model.py`)  
+2. **Random Forest classifier (proposed)**
+   - Each tree estimates phishing probability from the same 12 URL features. The forest averages those estimates and flags a URL when the result reaches 50%.
+
+   **Current classifier** (`model.py`)
    - 65 decision trees, max depth 4
    - Trained on a curated dataset of legitimate and phishing URLs
    - Outputs a binary label (0 = Safe, 1 = Phishing) plus confidence
