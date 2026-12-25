@@ -44,7 +44,7 @@ def predict():
     Returns:      { "url", "label", "confidence", "features", "timestamp" }
     """
     data = request.get_json(silent=True)
-    if not data or "url" not in data:
+    if not isinstance(data, dict) or not isinstance(data.get("url"), str):
         return jsonify({"error": "Request body must contain a 'url' field."}), 400
 
     url = data["url"].strip()
@@ -53,7 +53,10 @@ def predict():
 
     # Run prediction
     clf = get_classifier()
-    result = predict_url(url, clf)
+    try:
+        result = predict_url(url, clf)
+    except ValueError:
+        return jsonify({"error": "Invalid URL."}), 400
 
     timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 

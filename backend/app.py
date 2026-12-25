@@ -17,7 +17,8 @@ from routes import api
 # ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(BASE_DIR, "..", "frontend")
-DATABASE_PATH = os.path.join(BASE_DIR, "database.db")
+DB_DIR = "/tmp" if os.getenv("VERCEL") else BASE_DIR
+DATABASE_PATH = os.path.join(DB_DIR, "database.db")
 
 
 # ---------------------------------------------------------------------------

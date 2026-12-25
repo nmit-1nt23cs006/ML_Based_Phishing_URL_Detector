@@ -11,7 +11,7 @@ User Input → Feature Extraction → ML Model → Flask API → Frontend Dashbo
 ## Features
 
 - **URL Scanner** — paste any URL, get an instant Safe / Phishing verdict
-- **Confidence Score** — percentage certainty from the Random Forest model
+- **Confidence Score** — estimated class probability from boosted trees
 - **Feature Breakdown** — see the 12 signals extracted from each URL
 - **Scan History** — all checks persisted in SQLite, viewable in the dashboard
 - **Stats Sidebar** — live count of total scans and threats detected
@@ -26,10 +26,10 @@ phishing-detector/
 ├── backend/
 │   ├── app.py               # Flask app factory + static file serving
 │   ├── routes.py            # API blueprints (/predict, /history, /health)
-│   ├── model.py             # Train / load Random Forest, predict_url()
+│   ├── model.py             # Load gradient boosted trees, predict_url()
 │   ├── feature_extractor.py # 12-feature extraction from raw URLs
 │   ├── database.db          # SQLite database (auto-created)
-│   └── saved_model.pkl      # Trained model (auto-created)
+│   └── classifier.json      # Exported classifier
 │
 ├── frontend/
 │   ├── index.html           # Single-page UI (3 panels)
@@ -65,8 +65,8 @@ phishing-detector/
    | Digits in Domain | Legitimate domains rarely contain many numbers |
    | Special Characters | Unusual chars to evade simple filters |
 
-2. **Random Forest Classifier** (`model.py`)  
-   - 100 decision trees, max depth 10, class-balanced
+2. **Gradient Boosting Classifier** (`model.py`)  
+   - 65 decision trees, max depth 4
    - Trained on a curated dataset of legitimate and phishing URLs
    - Outputs a binary label (0 = Safe, 1 = Phishing) plus confidence
 
@@ -91,14 +91,17 @@ cd phishing-detector
 pip install -r requirements.txt
 ```
 
-### 2. Train the model
+### 2. Optional retraining
+
+Production loads the checked-in JSON model. To reproduce training with Python 3.12, run from the repository root.
 
 ```bash
-cd backend
-python model.py
+pip install -r requirements-train.txt
+curl -fL https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip -o phiusiil.zip
+python backend/train.py phiusiil.zip
 ```
 
-This reads `data/dataset.csv`, trains the classifier, prints accuracy, and saves `saved_model.pkl`.
+Source: Prasad and Chandra, [PhiUSIIL Phishing URL (Website), UCI](https://archive.ics.uci.edu/dataset/967), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Training reverses UCI labels, combines with the local CSV, filters malformed and conflicting URLs, deduplicates and extracts the same 12 lexical features as inference. Domains are grouped before augmenting legitimate training hosts with navigation paths. The validation split informed tuning and cannot establish real-world accuracy. Vercel stores scan history per instance in temporary storage.
 
 ### 3. Start the Flask server
 
