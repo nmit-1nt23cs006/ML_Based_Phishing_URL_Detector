@@ -1,12 +1,10 @@
-# PhishGuard — Phishing URL Detection Web App
+# PhishGuard
 
-A full-stack web application that uses machine learning to detect phishing URLs in real time.
+[Try the scanner](https://ml-based-phishing-url-detector.vercel.app) · [API reference](#api-reference) · [Portfolio](https://portfolio-nu-smoky-34.vercel.app) · [LinkedIn](https://linkedin.com/in/abhinav-gupta99109)
 
-```
-User Input → Feature Extraction → ML Model → Flask API → Frontend Dashboard
-```
+PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, runs a Random Forest classifier and returns the prediction with the signals behind it.
 
----
+Try a public URL and inspect the feature breakdown. A low risk score does not guarantee a safe website. Avoid submitting private links or tokens.
 
 ## Features
 
@@ -21,7 +19,7 @@ User Input → Feature Extraction → ML Model → Flask API → Frontend Dashbo
 ## Project Structure
 
 ```
-phishing-detector/
+ML_Based_Phishing_URL_Detector/
 │
 ├── backend/
 │   ├── app.py               # Flask app factory + static file serving
@@ -55,7 +53,7 @@ phishing-detector/
    | URL Length | Phishing URLs tend to be long and complex |
    | @ Symbol | Tricks browsers into treating the real domain as credentials |
    | Dot Count | Extra dots signal suspicious subdomain chains |
-   | HTTPS | Legitimate sites almost always use HTTPS |
+   | HTTPS | Transport encryption alone cannot establish legitimacy |
    | Hyphen in Domain | e.g. `paypal-secure.com` — spoofing pattern |
    | Suspicious Keywords | `login`, `verify`, `bank`, `confirm`, etc. |
    | Subdomain Depth | Deep subdomain chains used to fake trusted domains |
@@ -87,7 +85,8 @@ phishing-detector/
 ### 1. Install dependencies
 
 ```bash
-cd phishing-detector
+git clone https://github.com/nmit-1nt23cs006/ML_Based_Phishing_URL_Detector.git
+cd ML_Based_Phishing_URL_Detector
 pip install -r requirements.txt
 ```
 
