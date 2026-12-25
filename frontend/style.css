@@ -314,3 +314,51 @@ h2 { font-size:22px }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
 }
+
+/* Opening How It Works restarts the sequence as the panel becomes visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel.active .flow-step {
+    animation: flow-highlight 6s ease-in-out infinite;
+  }
+  .panel.active .flow-arrow {
+    position: relative;
+    animation: flow-transfer 6s ease-in-out infinite;
+  }
+  .flow-arrow::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 2.5px);
+    left: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 9px var(--amber);
+    animation: flow-packet 6s linear infinite;
+    animation-delay: inherit;
+    opacity: 0;
+  }
+  .panel.active .flow-diagram > :nth-child(3),
+  .panel.active .flow-diagram > :nth-child(4) { animation-delay: 1.4s }
+  .panel.active .flow-diagram > :nth-child(5),
+  .panel.active .flow-diagram > :nth-child(6) { animation-delay: 2.8s }
+  .panel.active .flow-diagram > :nth-child(7) { animation-delay: 4.2s }
+}
+@keyframes flow-highlight {
+  5%, 17% {
+    transform: translateY(-3px);
+    border-color: var(--amber);
+    background: #123134;
+    box-shadow: 0 4px 22px #67ead120;
+  }
+  27%, 100% { transform: none; box-shadow: none }
+}
+@keyframes flow-transfer {
+  14%, 26% { color: var(--text-muted) }
+  19%, 22% { color: var(--amber) }
+}
+@keyframes flow-packet {
+  15% { left: -10px; opacity: 0 }
+  17%, 22% { opacity: 1 }
+  24% { left: calc(100% + 6px); opacity: 0 }
+}
