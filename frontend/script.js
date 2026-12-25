@@ -54,7 +54,16 @@ urlInput.addEventListener("keydown", e => {
   if (e.key === "Enter") handleScan();
 });
 
+const sampleButtons = document.querySelectorAll(".sample-url");
+sampleButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    urlInput.value = button.textContent.trim();
+    handleScan();
+  });
+});
+
 async function handleScan() {
+  if (scanBtn.disabled) return;
   const url = urlInput.value.trim();
 
   if (!url) {
@@ -207,6 +216,7 @@ refreshStats();
 
 function setLoading(active) {
   scanBtn.disabled = active;
+  sampleButtons.forEach(button => { button.disabled = active; });
   btnLabel.textContent = active ? "Analyzing..." : "Analyze";
   btnSpinner.classList.toggle("hidden", !active);
 }

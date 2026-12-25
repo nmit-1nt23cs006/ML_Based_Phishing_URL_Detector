@@ -76,8 +76,25 @@
             <p class="input-hint">Supports HTTP and HTTPS URLs</p>
           </div>
 
+          <section class="samples" aria-labelledby="sample-heading">
+            <h2 id="sample-heading">Try an example</h2>
+            <p>Select a URL to analyze it without opening the site.</p>
+            <div class="sample-grid">
+              <div class="sample-group">
+                <strong>Non-phishing</strong>
+                <button type="button" class="sample-url">https://github.com</button>
+                <button type="button" class="sample-url">https://www.wikipedia.org</button>
+              </div>
+              <div class="sample-group">
+                <strong>Phishing · simulated</strong>
+                <button type="button" class="sample-url">http://login.verify.example.test/account</button>
+                <button type="button" class="sample-url">http://secure.update.example.test/verify</button>
+              </div>
+            </div>
+          </section>
+
           <!-- Result area -->
-          <div class="result-area hidden" id="result-area">
+          <div class="result-area hidden" id="result-area" aria-live="polite">
             <div class="result-banner" id="result-banner">
               <div class="result-icon" id="result-icon"></div>
               <div class="result-text">
