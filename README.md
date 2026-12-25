@@ -1,7 +1,5 @@
 # PhishGuard
 
-![Python](https://img.shields.io/badge/Python-264653?style=flat-square) ![Flask](https://img.shields.io/badge/Flask-20645D?style=flat-square) ![Gradient boosting](https://img.shields.io/badge/Gradient%20boosting-46576D?style=flat-square)
-
 [Try the scanner](https://ml-based-phishing-url-detector.vercel.app) · [API reference](#api-reference) · [Portfolio](https://portfolio-nu-smoky-34.vercel.app) · [LinkedIn](https://linkedin.com/in/abhinav-gupta99109)
 
 PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, runs a gradient-boosted tree classifier and returns the prediction with the signals behind it.
