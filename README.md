@@ -2,9 +2,32 @@
 
 [Try the scanner](https://ml-based-phishing-url-detector.vercel.app) · [API reference](#api-reference) · [Portfolio](https://portfolio-nu-smoky-34.vercel.app) · [LinkedIn](https://linkedin.com/in/abhinav-gupta99109)
 
-PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, runs a Random Forest classifier and returns the prediction with the signals behind it.
+PhishGuard estimates phishing risk from a URL. A Flask API extracts 12 features, runs a gradient-boosted tree classifier and returns the prediction with the signals behind it.
 
 Try a public URL and inspect the feature breakdown. A low risk score does not guarantee a safe website. Avoid submitting private links or tokens.
+
+## How a URL scan works
+
+```mermaid
+flowchart TD
+    A["Submit URL to Flask"] --> B{"Valid input?"}
+    B -->|No| C["Return HTTP 400"]
+    B -->|Yes| D["Extract 12 URL features"]
+    D --> E["Score with gradient-boosted trees"]
+    E --> F{"Phishing probability ≥ 0.5?"}
+    F -->|Yes| G["Phishing"]
+    F -->|No| H["Safe"]
+    G --> I["Calculate label confidence"]
+    H --> I
+    I -.-> J[("SQLite scan history")]
+    I --> K["Display verdict, confidence and features"]
+    classDef positive fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef warning fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+    class H positive
+    class G warning
+```
+
+The dotted arrow shows a separate history write. If SQLite is unavailable, the API still returns the prediction.
 
 ## Features
 
