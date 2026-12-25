@@ -92,7 +92,7 @@ async function handleScan() {
     refreshStats();
 
   } catch (err) {
-    alert("Could not reach the backend. Make sure the Flask server is running on port 5000.");
+    alert("The scanner could not connect. Please try again.");
     console.error(err);
   } finally {
     setLoading(false);
@@ -106,7 +106,7 @@ function renderResult(data) {
   resultBanner.className = `result-banner ${isPhishing ? "phishing" : "safe"}`;
 
   // Icon, verdict, URL, confidence
-  resultIcon.textContent    = isPhishing ? "⚠️" : "✅";
+  resultIcon.textContent    = isPhishing ? "!" : "✓";
   resultVerdict.textContent = isPhishing ? "Phishing Detected" : "URL Appears Safe";
   resultUrl.textContent     = data.url;
   resultConf.textContent    = `${data.confidence}%`;
@@ -152,13 +152,14 @@ function renderResult(data) {
       }</div>
     `;
 
+    item.style.animationDelay = `${featuresGrid.childElementCount * 25}ms`;
     featuresGrid.appendChild(item);
   }
 
   resultArea.classList.remove("hidden");
 
   // Smooth scroll to result
-  resultArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  resultArea.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
 }
 
 // ── History ────────────────────────────────────────────────────────────────
@@ -216,6 +217,8 @@ refreshStats();
 
 function setLoading(active) {
   scanBtn.disabled = active;
+  document.getElementById("panel-scan").classList.toggle("scanning", active);
+  document.querySelector(".input-group").setAttribute("aria-busy", String(active));
   sampleButtons.forEach(button => { button.disabled = active; });
   btnLabel.textContent = active ? "Analyzing..." : "Analyze";
   btnSpinner.classList.toggle("hidden", !active);
@@ -223,7 +226,7 @@ function setLoading(active) {
 
 function shakeInput() {
   urlInput.style.borderColor = "var(--red)";
-  urlInput.animate([
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) urlInput.animate([
     { transform: "translateX(-4px)" },
     { transform: "translateX(4px)" },
     { transform: "translateX(-3px)" },
